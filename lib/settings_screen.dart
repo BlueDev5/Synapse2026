@@ -55,7 +55,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       initialTime: isFrom ? _from : _to,
     );
     if (picked != null) {
-      setState(() => isFrom ? _from = picked : _to = picked);
+      setState(() {
+        if (isFrom) {
+          _from = picked;
+        } else {
+          _to = picked;
+        }
+      });
     }
   }
 
@@ -68,31 +74,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _addVip() async {
-    final ctrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Add VIP contact'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Name'),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('Add'),
-          ),
-        ],
-      ),
+      builder: (_) => const _AddVipDialog(),
     );
-    ctrl.dispose();
     final trimmed = name?.trim() ?? '';
     if (trimmed.isNotEmpty && !_vips.contains(trimmed)) {
       setState(() => _vips.add(trimmed));
@@ -474,7 +459,10 @@ class _ToggleRow extends StatelessWidget {
           value: value,
           onChanged: onChanged,
           activeTrackColor: AppColors.green,
-          activeThumbColor: Colors.white,
+          thumbColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? Colors.white : null,
+          ),
         ),
       ],
     );
@@ -623,6 +611,50 @@ class _VipRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Dialog owns its TextEditingController so it is disposed only after the
+/// dialog is fully gone.
+class _AddVipDialog extends StatefulWidget {
+  const _AddVipDialog();
+
+  @override
+  State<_AddVipDialog> createState() => _AddVipDialogState();
+}
+
+class _AddVipDialogState extends State<_AddVipDialog> {
+  final TextEditingController _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add VIP contact'),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'Name'),
+        onSubmitted: (v) => Navigator.pop(context, v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _ctrl.text),
+          child: const Text('Add'),
+        ),
+      ],
     );
   }
 }

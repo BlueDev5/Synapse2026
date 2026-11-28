@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
- 
+
 import 'held_back_screen.dart';
 import 'saved_screen.dart';
 import 'settings_screen.dart';
- 
+
 void main() => runApp(const NotifApp());
- 
+
 /// ---------- THEME ----------
 class AppColors {
   static const bg = Color(0xFFF5F7F9);
@@ -18,10 +18,10 @@ class AppColors {
   static const textLight = Color(0xFF6B7280);
   static const icon = Color(0xFF4B5563);
 }
- 
+
 class NotifApp extends StatelessWidget {
   const NotifApp({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -37,10 +37,10 @@ class NotifApp extends StatelessWidget {
     );
   }
 }
- 
+
 /// ---------- MODEL ----------
 enum NotifTag { notice, deadline, vip }
- 
+
 class NotificationItem {
   final String initials;
   final String title;
@@ -49,7 +49,7 @@ class NotificationItem {
   final String message;
   final NotifTag tag;
   bool saved;
- 
+
   NotificationItem({
     required this.initials,
     required this.title,
@@ -60,19 +60,19 @@ class NotificationItem {
     this.saved = false,
   });
 }
- 
+
 /// ---------- SHELL (bottom nav shared by all screens) ----------
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
- 
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
- 
+
 class _MainShellState extends State<MainShell> {
   int _index = 0;
   bool _showHeldBack = false; // sub-screen of the Home tab
- 
+
   @override
   Widget build(BuildContext context) {
     // Replace the placeholders as the other screens get built.
@@ -87,7 +87,7 @@ class _MainShellState extends State<MainShell> {
       const SavedScreen(),
       const SettingsScreen(),
     ];
- 
+
     return PopScope(
       // Android back button closes Held back first instead of exiting the app.
       canPop: !(_index == 0 && _showHeldBack),
@@ -97,7 +97,7 @@ class _MainShellState extends State<MainShell> {
       child: _buildScaffold(screens),
     );
   }
- 
+
   Widget _buildScaffold(List<Widget> screens) {
     return Scaffold(
       body: SafeArea(child: IndexedStack(index: _index, children: screens)),
@@ -137,20 +137,20 @@ class _MainShellState extends State<MainShell> {
     );
   }
 }
- 
+
 /// ---------- SCREEN 1: HOME ----------
 class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenHeldBack;
   const HomeScreen({super.key, required this.onOpenHeldBack});
- 
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
- 
+
 class _HomeScreenState extends State<HomeScreen> {
   final String userName = 'Riya';
   final int heldBackCount = 44;
- 
+
   // Dummy data – backend dev will replace this.
   final List<NotificationItem> _items = [
     NotificationItem(
@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
       tag: NotifTag.vip,
     ),
   ];
- 
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -263,18 +263,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
- 
+
 /// ---------- WIDGETS ----------
 class NotificationCard extends StatelessWidget {
   final NotificationItem item;
   final VoidCallback onToggleSave;
- 
+
   const NotificationCard({
     super.key,
     required this.item,
     required this.onToggleSave,
   });
- 
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -361,17 +361,17 @@ class NotificationCard extends StatelessWidget {
     );
   }
 }
- 
+
 class TagChip extends StatelessWidget {
   final NotifTag tag;
   const TagChip({super.key, required this.tag});
- 
+
   @override
   Widget build(BuildContext context) {
     late final String label;
     late final Color bg;
     late final Color fg;
- 
+
     switch (tag) {
       case NotifTag.notice:
         label = 'Notice';
@@ -389,7 +389,7 @@ class TagChip extends StatelessWidget {
         fg = const Color(0xFFB45309);
         break;
     }
- 
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
@@ -407,13 +407,13 @@ class TagChip extends StatelessWidget {
     );
   }
 }
- 
+
 class HeldBackCard extends StatelessWidget {
   final int count;
   final VoidCallback onTap;
- 
+
   const HeldBackCard({super.key, required this.count, required this.onTap});
- 
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -473,4 +473,3 @@ class HeldBackCard extends StatelessWidget {
     );
   }
 }
- 
